@@ -1,0 +1,335 @@
+USE DUMMYDB;
+
+
+
+SELECT FIRST_NAME, SALARY , SALARY+10000
+FROM Employees
+WHERE Department_id = 100;
+
+SELECT *
+FROM Employees
+WHERE SALARY = 6000;
+
+SELECT DISTINCT job_id
+FROM Employees;
+
+SELECT *
+FROM Employees
+ORDER BY SALARY DESC;
+
+SELECT *
+FROM Employees
+ORDER BY SALARY DESC
+LIMIT 5;
+
+SELECT *
+FROM Employees
+ORDER BY SALARY DESC
+LIMIT 4,5;
+
+SELECT *
+FROM Employees
+ORDER BY SALARY DESC
+LIMIT 5
+OFFSET 4;
+
+
+SELECT *
+FROM Employees
+WHERE last_name like '%ee%';
+
+
+SELECT *
+FROM EMPLOYEES
+WHERE EMPLOYEE_ID = 144;
+
+SELECT 
+    *
+FROM
+    EMPLOYEES
+WHERE
+    SALARY < (SELECT 
+            SALARY
+        FROM
+            EMPLOYEES
+        WHERE
+            EMPLOYEE_ID = 144);
+            
+SELECT 
+    *
+FROM
+    EMPLOYEES
+WHERE
+    SALARY = (SELECT 
+            MAX(SALARY)
+        FROM
+            EMPLOYEES);
+            
+SELECT *
+FROM EMPLOYEES
+WHERE DEPARTMENT_ID = (SELECT DEPARTMENT_ID
+						FROM DEPARTMENTS
+                        WHERE DEPARTMENT_NAME = 'MARKETING'
+                        );
+                        
+SELECT count(*) AS MEMBERS
+FROM EMPLOYEES
+WHERE DEPARTMENT_ID = (SELECT DEPARTMENT_ID
+						FROM DEPARTMENTS
+                        WHERE DEPARTMENT_NAME = 'IT'
+                        );
+                        
+                        
+SELECT SUM(SALARY)
+FROM EMPLOYEES
+WHERE JOB_ID =(
+				SELECT JOB_ID
+                FROM JOBS
+                WHERE JOB_TITLE = 'PROGRAMMER'
+                );
+                
+-- SECOND HIGHEST SALARY KOTO ABOND KAR?
+-- WAY 1
+SELECT DISTINCT SALARY
+FROM EMPLOYEES
+ORDER BY SALARY DESC
+LIMIT 1
+OFFSET 1;
+
+
+-- WAY 2
+SELECT 
+    *
+FROM
+    EMPLOYEES
+WHERE
+    SALARY = (SELECT DISTINCT
+            SALARY
+        FROM
+            EMPLOYEES
+        ORDER BY SALARY DESC
+        LIMIT 1 OFFSET 1);
+-- WAY 3 EFFICENT  
+SELECT * 
+FROM EMPLOYEES
+WHERE SALARY = (    
+				SELECT MAX(SALARY)
+				FROM EMPLOYEES
+				WHERE SALARY < (SELECT MAX(SALARY)
+								FROM EMPLOYEES
+                                )
+				);
+                
+-- KE KE MENEGER AR THEKE BESI SALARY PAI
+SELECT *
+FROM EMPLOYEES AS EMP
+WHERE SALARY > (SELECT SALARY
+				FROM EMPLOYEES AS MGR
+                WHERE EMP.MANAGER_ID = MGR.EMPLOYEE_ID);
+                
+SELECT *
+FROM EMPLOYEES AS EMP
+WHERE JOB_ID = (SELECT JOB_ID
+				FROM EMPLOYEES AS MGR
+                WHERE EMP.MANAGER_ID = MGR.EMPLOYEE_ID);
+                
+-- Determine the third highest salary and which employee receives it?
+SELECT *
+FROM employees
+WHERE salary = (
+    SELECT DISTINCT salary
+    FROM employees
+    ORDER BY salary DESC
+    LIMIT 1 OFFSET 2
+);
+
+-- Determine the third lowest salary and which employee receives it?
+SELECT *
+FROM employees
+WHERE salary = (
+    SELECT DISTINCT salary
+    FROM employees
+    ORDER BY salary ASC
+    LIMIT 1 OFFSET 2
+);
+
+-- Which employee has been hired after Steven?
+SELECT *
+FROM employees
+WHERE hire_date > (
+    SELECT hire_date
+    FROM employees
+    WHERE first_name = 'Steven' AND last_name = 'King'
+)
+ORDER BY hire_date ASC;
+
+SELECT *
+FROM employees
+WHERE hire_date > (
+    SELECT hire_date
+    FROM employees
+    WHERE first_name = 'Steven' AND last_name = 'Markle'
+)
+ORDER BY hire_date ASC;
+
+SELECT * 
+FROM employees
+WHERE first_name = 'Steven';
+
+WITH THIRD_HIGST AS (
+    SELECT DISTINCT salary
+    FROM employees
+    ORDER BY salary DESC
+    LIMIT 1 OFFSET 2
+)
+SELECT *
+FROM employees
+WHERE salary = (SELECT salary FROM THIRD_HIGST);
+
+WITH THIRD_LOWEST AS (
+    SELECT DISTINCT salary
+    FROM employees
+    ORDER BY salary ASC
+    LIMIT 1 OFFSET 2
+)
+SELECT *
+FROM employees
+WHERE salary = (SELECT salary FROM THIRD_LOWEST);
+
+-- join table without join keyword
+SELECT * FROM EMPLOYEES;
+SELECT * FROM DEPARTMENTS;
+
+SELECT EMPLOYEES.FIRST_NAME , DEPARTMENTS.DEPARTMENT_NAME
+FROM EMPLOYEES, DEPARTMENTS
+WHERE  EMPLOYEES.DEPARTMENT_ID = DEPARTMENTS.DEPARTMENT_ID;
+
+-- join table with join keyword
+SELECT EMPLOYEES.FIRST_NAME , DEPARTMENTS.DEPARTMENT_NAME
+FROM EMPLOYEES JOIN DEPARTMENTS 
+ON EMPLOYEES.DEPARTMENT_ID = DEPARTMENTS.DEPARTMENT_ID;
+
+-- Show the employee names and corresponding job_titles without using JOIN query
+
+SELECT EMPLOYEES.FIRST_NAME,EMPLOYEES.LAST_NAME,JOBS.JOB_TITLE
+FROM EMPLOYEES,JOBS
+WHERE EMPLOYEES.JOB_ID = JOBS.JOB_ID;
+
+--  Do the question no 1 using JOIN query
+SELECT EMPLOYEES.FIRST_NAME,EMPLOYEES.LAST_NAME,JOBS.JOB_TITLE
+FROM EMPLOYEES JOIN JOBS
+ON EMPLOYEES.JOB_ID = JOBS.JOB_ID;
+
+-- Show the name of the employee and the job_title who receives the maximum salary
+SELECT FIRST_NAME , LAST_NAME , JOB_TITLE, SALARY
+FROM EMPLOYEES JOIN JOBS
+ON SALARY = (SELECT MAX(SALARY) FROM EMPLOYEES);
+
+-- Show the list of employee name and corresponding manager names.
+SELECT 
+    E.FIRST_NAME AS EMPLOYEE_FIRST_NAME,
+    E.LAST_NAME AS EMPLOYEE_LAST_NAME,
+    M.FIRST_NAME AS MANAGER_FIRST_NAME,
+    M.LAST_NAME AS MANAGER_LAST_NAME
+FROM EMPLOYEES AS E
+LEFT JOIN EMPLOYEES AS M ON E.MANAGER_ID = M.EMPLOYEE_ID;
+
+-- mid question 2
+SELECT e1.first_name, e2.first_name, e1.manager_id
+FROM employees e1
+JOIN employees e2 ON e1.manager_id = e2.manager_id
+where e1.employee_id != e2.employee_id;
+
+-- Write a query to show the department names and the number of employees in each department.
+SELECT DEPARTMENTS.DEPARTMENT_NAME, COUNT(EMPLOYEES.EMPLOYEE_ID)
+FROM DEPARTMENTS
+JOIN EMPLOYEES ON DEPARTMENTS.DEPARTMENT_ID = EMPLOYEES.DEPARTMENT_ID
+GROUP BY DEPARTMENTS.DEPARTMENT_NAME;
+
+-- Illustrate INNER JOIN, LEFT JOIN, RIGHT JOIN, and CROSS JOIN with examples using the employees and departments tables.
+
+-- inner join 
+SELECT EMPLOYEES.FIRST_NAME, DEPARTMENTS.DEPARTMENT_NAME
+FROM EMPLOYEES
+LEFT JOIN DEPARTMENTS ON EMPLOYEES.DEPARTMENT_ID = DEPARTMENTS.DEPARTMENT_ID;
+
+-- left join
+SELECT EMPLOYEES.FIRST_NAME, DEPARTMENTS.DEPARTMENT_NAME
+FROM EMPLOYEES
+LEFT JOIN DEPARTMENTS ON EMPLOYEES.DEPARTMENT_ID = DEPARTMENTS.DEPARTMENT_ID;
+
+-- right join
+SELECT EMPLOYEES.FIRST_NAME, DEPARTMENTS.DEPARTMENT_NAME
+FROM EMPLOYEES
+RIGHT JOIN DEPARTMENTS ON EMPLOYEES.DEPARTMENT_ID = DEPARTMENTS.DEPARTMENT_ID;
+
+-- cross join
+SELECT EMPLOYEES.FIRST_NAME, DEPARTMENTS.DEPARTMENT_NAME
+FROM EMPLOYEES
+CROSS JOIN DEPARTMENTS;
+
+-- cte 
+WITH AVGSALARY AS (
+    SELECT AVG(SALARY) AS AVG_SAL
+    FROM EMPLOYEES
+)
+SELECT FIRST_NAME, LAST_NAME, SALARY
+FROM EMPLOYEES
+WHERE SALARY > (
+    SELECT AVG_SAL
+    FROM AVGSALARY
+);
+-- Write a query to display the names of employees who earn a salary less than the employee "Steven King".
+SELECT FIRST_NAME, LAST_NAME
+FROM EMPLOYEES
+WHERE SALARY < (
+    SELECT SALARY
+    FROM EMPLOYEES
+    WHERE FIRST_NAME = 'STEVEN' AND LAST_NAME = 'KING'
+);
+-- Write a query to find the department names and the names of the managers for each department.
+SELECT 
+    DEPARTMENTS.DEPARTMENT_NAME,
+    EMPLOYEES.FIRST_NAME,
+    EMPLOYEES.LAST_NAME
+FROM DEPARTMENTS
+LEFT JOIN EMPLOYEES ON DEPARTMENTS.MANAGER_ID = EMPLOYEES.EMPLOYEE_ID;
+-- Write a query to display the names of all cities where departments are located.
+SELECT DISTINCT LOCATIONS.CITY
+FROM DEPARTMENTS
+JOIN LOCATIONS ON DEPARTMENTS.LOCATION_ID = LOCATIONS.LOCATION_ID;
+
+-- ghlkg
+SELECT E1.FIRST_NAME, E2.FIRST_NAME, E1.MANAGER_ID
+FROM EMPLOYEES E1
+JOIN EMPLOYEES E2 ON E1.MANAGER_ID = E2.MANAGER_ID
+WHERE E1.EMPLOYEE_ID != E2.EMPLOYEE_ID;
+
+use test;
+CREATE TABLE Student (
+    student_id INT PRIMARY KEY,
+    student_name VARCHAR(100) NOT NULL,
+    email VARCHAR(100)
+);
+
+CREATE TABLE Course (
+    course_id INT PRIMARY KEY,
+    course_name VARCHAR(100) NOT NULL,
+    credit INT
+);
+CREATE TABLE Enroll (
+    enroll_id INT PRIMARY KEY,
+    student_id INT,
+    course_id INT,
+    enroll_date DATE,
+
+    CONSTRAINT fk_student
+        FOREIGN KEY (student_id)
+        REFERENCES Student(student_id)
+        ON DELETE CASCADE,
+
+    CONSTRAINT fk_course
+        FOREIGN KEY (course_id)
+        REFERENCES Course(course_id)
+        ON DELETE SET NULL
+);
