@@ -18,6 +18,6 @@ sqlquery = """
             WHERE Name = 'Ali Monoar'
             """
 mycursor.execute(sqlquery)
-#  must commit after insert update or delet otherwise it dosent change
+#  must commit after insert update or delete otherwise it doesn't change
 mydbconnection.commit()
 print("Data Updated!!!")
