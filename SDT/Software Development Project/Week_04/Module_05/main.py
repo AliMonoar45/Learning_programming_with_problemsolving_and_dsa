@@ -3,6 +3,8 @@ import json
 from fastapi import FastAPI, Path, HTTPException, Query, Body
 from pydantic import BaseModel, Field
 from typing import Annotated
+from fastapi.responses import JSONResponse
+
 
 app = FastAPI()
 
@@ -129,12 +131,14 @@ def view_sorted_students(
 def create_student(student: Student = Body()):
     data = load_data()
 
+    if student.id in data:
+        raise HTTPException(status_code=400,detail="Student id already exist")
 
-    student_id = student.id
-    data[student_id] = student.model_dump(exclude=["id"])
+    # student_id = student.id
+    data[student.id] = student.model_dump(exclude=["id"])
 
     # del data[student_id]["id"]
 
     save_data(data)
 
-    return f"sucessfully student created {student}"
+    return JSONResponse(status_code=201,content=f'Student created succesfully: {student}')
