@@ -1,0 +1,142 @@
+{
+  "S001": {
+    "name": "Rahim Ahmed",
+    "age": 15,
+    "student_student_class": 9,
+    "roll": 1,
+    "math_marks": 85,
+    "english_marks": 78,
+    "science_marks": 90,
+    "phone": "01712345601"
+  },
+  "S002": {
+    "name": "Karim Hasan",
+    "age": 16,
+    "student_class": 10,
+    "roll": 2,
+    "math_marks": 92,
+    "english_marks": 81,
+    "science_marks": 88,
+    "phone": "01712345602"
+  },
+  "S003": {
+    "name": "Nusrat Jahan",
+    "age": 14,
+    "student_class": 8,
+    "roll": 3,
+    "math_marks": 76,
+    "english_marks": 89,
+    "science_marks": 84,
+    "phone": "01712345603"
+  },
+  "S004": {
+    "name": "Sakib Hossain",
+    "age": 15,
+    "student_class": 9,
+    "roll": 4,
+    "math_marks": 68,
+    "english_marks": 75,
+    "science_marks": 72,
+    "phone": "01712345604"
+  },
+  "S005": {
+    "name": "Ayesha Akter",
+    "age": 16,
+    "student_class": 10,
+    "roll": 5,
+    "math_marks": 95,
+    "english_marks": 93,
+    "science_marks": 91,
+    "phone": "01712345605"
+  },
+  "S006": {
+    "name": "Tanvir Islam",
+    "age": 14,
+    "student_class": 8,
+    "roll": 6,
+    "math_marks": 80,
+    "english_marks": 72,
+    "science_marks": 86,
+    "phone": "01712345606"
+  },
+  "S007": {
+    "name": "Mim Akter",
+    "age": 15,
+    "student_class": 9,
+    "roll": 7,
+    "math_marks": 88,
+    "english_marks": 90,
+    "science_marks": 85,
+    "phone": "01712345607"
+  },
+  "S008": {
+    "name": "Rakib Uddin",
+    "age": 17,
+    "student_class": 11,
+    "roll": 8,
+    "math_marks": 74,
+    "english_marks": 69,
+    "science_marks": 80,
+    "phone": "01712345608"
+  },
+  "S009": {
+    "name": "Fatema Khatun",
+    "age": 16,
+    "student_class": 10,
+    "roll": 9,
+    "math_marks": 91,
+    "english_marks": 87,
+    "science_marks": 94,
+    "phone": "01712345609"
+  },
+  "S010": {
+    "name": "Sabbir Rahman",
+    "age": 15,
+    "student_class": 9,
+    "roll": 10,
+    "math_marks": 79,
+    "english_marks": 83,
+    "science_marks": 77,
+    "phone": "01712345610"
+  },
+  "S012": {
+    "name": "Nusrat",
+    "age": 17,
+    "student_class": 8,
+    "roll": 11,
+    "math_marks": 85,
+    "english_marks": 88,
+    "science_marks": 81,
+    "phone": "01712345611"
+  },
+  "S013": {
+    "name": "Nusrat",
+    "age": 17,
+    "student_class": 8,
+    "roll": 11,
+    "math_marks": 85,
+    "english_marks": 88,
+    "science_marks": 81,
+    "phone": "01712345611"
+  },
+  "S015": {
+    "name": "Shuvo Karmakar",
+    "age": 14,
+    "student_class": 8,
+    "roll": 22,
+    "math_marks": 79,
+    "english_marks": 71,
+    "science_marks": 83,
+    "phone": "01724000014"
+  },
+  "S016": {
+    "name": "Tanjim Rahman",
+    "age": 12,
+    "student_class": 6,
+    "roll": 18,
+    "math_marks": 74,
+    "english_marks": 68,
+    "science_marks": 77,
+    "phone": "01825000015"
+  }
+}
