@@ -20,7 +20,7 @@
     "phone": "01712345602"
   },
   "S003": {
-    "name": "Nusrat Jahan",
+    "name": "Fatima Khan",
     "age": 14,
     "student_class": 8,
     "roll": 3,
@@ -138,15 +138,5 @@
     "english_marks": 68,
     "science_marks": 77,
     "phone": "01825000015"
-  },
-  "S017": {
-    "name": "Maliha Tabassum",
-    "age": 15,
-    "student_class": 9,
-    "roll": 6,
-    "math_marks": 92,
-    "english_marks": 85,
-    "science_marks": 89,
-    "phone": "01726000016"
   }
 }

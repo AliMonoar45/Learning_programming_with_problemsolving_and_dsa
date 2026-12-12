@@ -2,14 +2,13 @@ import json
 
 from fastapi import FastAPI, Path, HTTPException, Query, Body
 from pydantic import BaseModel, Field
-from typing import Annotated
+from typing import Annotated, Optional
 from fastapi.responses import JSONResponse
-
 
 app = FastAPI()
 
 
-# pydantic student
+# pydantic student create
 class Student(BaseModel):
     id: Annotated[
         str, Field(..., description="Student id of the student", examples=["S001"])
@@ -18,7 +17,7 @@ class Student(BaseModel):
         str, Field(..., description="Name of the student", examples=["Fatema Khatun"])
     ]
     age: Annotated[
-        int, Field(...,gt=0,lt=100, description="Age of the student", examples=["12"])
+        int, Field(..., gt=0, lt=100, description="Age of the student", examples=["12"])
     ]
     student_class: Annotated[
         int, Field(..., gt=0, lt=13, description="Class of the student", examples=["7"])
@@ -27,23 +26,47 @@ class Student(BaseModel):
         int, Field(..., gt=0, lt=101, description="Roll of the student", examples=["7"])
     ]
     math_marks: Annotated[
-        int, Field(..., gt=0, lt=101, description="Math marks of the student", examples=["60"])
+        int,
+        Field(
+            ..., gt=0, lt=101, description="Math marks of the student", examples=["60"]
+        ),
     ]
     english_marks: Annotated[
         int,
         Field(
-            ..., gt=0, lt=101, description="English marks of the student", examples=["60"]
+            ...,
+            gt=0,
+            lt=101,
+            description="English marks of the student",
+            examples=["60"],
         ),
     ]
     science_marks: Annotated[
         int,
         Field(
-            ..., gt=0, lt=101, description="Science marks of the student", examples=["60"]
+            ...,
+            gt=0,
+            lt=101,
+            description="Science marks of the student",
+            examples=["60"],
         ),
     ]
     phone: Annotated[
-        str, Field(..., description="Phone number of the student", examples=["01700000000"])
+        str,
+        Field(..., description="Phone number of the student", examples=["01700000000"]),
     ]
+
+
+#  student update
+class StudentUpdate(BaseModel):
+    name: Annotated[Optional[str], Field(default=None)]
+    age: Annotated[Optional[int], Field(default=None)]
+    student_class: Annotated[Optional[int], Field(default=None)]
+    roll: Annotated[Optional[int], Field(default=None)]
+    math_marks: Annotated[Optional[int], Field(default=None)]
+    english_marks: Annotated[Optional[int], Field(default=None)]
+    science_marks: Annotated[Optional[int], Field(default=None)]
+    phone: Annotated[Optional[str], Field(default=None)]
 
 
 #  load data
@@ -132,7 +155,7 @@ def create_student(student: Student = Body()):
     data = load_data()
 
     if student.id in data:
-        raise HTTPException(status_code=400,detail="Student id already exist")
+        raise HTTPException(status_code=400, detail="Student id already exist")
 
     # student_id = student.id
     data[student.id] = student.model_dump(exclude=["id"])
@@ -141,4 +164,43 @@ def create_student(student: Student = Body()):
 
     save_data(data)
 
-    return JSONResponse(status_code=201,content=f'Student created succesfully: {student}')
+    return JSONResponse(
+        status_code=201, content=f"Student created succesfully: {student}"
+    )
+
+
+# update student
+@app.put("/edit/{student_id}")
+def update_student(student_id: str, student: StudentUpdate):
+    data = load_data()
+
+    if student_id not in data:
+        raise HTTPException(status_code=404, detail="Student id does not exist")
+
+    updates = student.model_dump(exclude_unset=True)
+    data[student_id].update(updates)
+
+    save_data(data)
+
+    return {
+        "message": "Student updated successfully",
+        "student_id": student_id,
+        "updated_fields": updates,
+    }
+
+
+# delete student
+@app.delete("/delete/{student_id}")
+def update_student(student_id: str):
+    data = load_data()
+
+    if student_id not in data:
+        raise HTTPException(status_code=404, detail="Student id does not exist")
+
+    del data[student_id]
+
+    save_data(data)
+
+    return {
+        "message": "Student deleted successfully"
+    }
