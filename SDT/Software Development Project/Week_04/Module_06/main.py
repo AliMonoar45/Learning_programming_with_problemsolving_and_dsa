@@ -1,12 +1,25 @@
 from fastapi import FastAPI,Depends,HTTPException
 from sqlalchemy.orm import Session
 from typing import Annotated
+from pydantic import BaseModel,Field
 import models
 from database import engine,SessionLocal
 from models import Todos
 
 
 app=FastAPI()
+
+
+class Todo(BaseModel):
+    id: int = Field(example=101)
+    title: str = Field(example="Learn FastAPI")
+    description: str = Field(
+        max_length=100,
+        example="Complete FastAPI CRUD project and practice Pydantic models.",
+    )
+    priority: int = Field(gt=0, lt=6, example=3)
+    completed: bool = Field(example=False)
+
 
 models.Base.metadata.create_all(bind=engine)
 
@@ -31,4 +44,5 @@ def read_specific_todos_by_id(db: db_dependency, todo_id: int):
         return specific_todo
     else:
         raise HTTPException(status_code=404, detail='Todo not found!!!')
+
 
