@@ -73,15 +73,33 @@ def create_todos(db: db_dependency, new_todo: Todo):
 
 
 @app.put("/edit/{todo_id}")
-def update_specific_todos_by_id(db: db_dependency, todo_id: int, update_todo: TodoUpdate):
+def update_specific_todos_by_id(
+    db: db_dependency, todo_id: int, update_todo: TodoUpdate
+):
     todo = db.query(Todos).filter(Todos.id == todo_id).first()
     if todo is None:
         raise HTTPException(status_code=404, detail="Todo not found!!!")
 
     update_data = update_todo.model_dump(exclude_unset=True)
 
-    for key,value in update_data.items():
-        setattr(todo,key,value)
+    for key, value in update_data.items():
+        setattr(todo, key, value)
 
     db.commit()
-    return JSONResponse(status_code=200,content={'message': "Todo updated sucessfully"})
+    return JSONResponse(
+        status_code=200, content={"message": "Todo updated successfully"}
+    )
+
+
+@app.delete("/delete/{todo_id}")
+def delete_specific_todos_by_id(db: db_dependency, todo_id: int):
+    todo = db.query(Todos).filter(Todos.id == todo_id).first()
+    if todo is None:
+        raise HTTPException(status_code=404, detail="Todo not found!!!")
+
+    db.query(Todos).filter(Todos.id == todo_id).delete()
+
+    db.commit()
+    return JSONResponse(
+        status_code=200, content={"message": "Todo deleted successfully"}
+    )
