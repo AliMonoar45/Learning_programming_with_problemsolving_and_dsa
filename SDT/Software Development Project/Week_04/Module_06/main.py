@@ -5,7 +5,7 @@ from pydantic import BaseModel,Field
 import models
 from database import engine,SessionLocal
 from models import Todos
-
+from fastapi.responses import JSONResponse
 
 app=FastAPI()
 
@@ -46,3 +46,10 @@ def read_specific_todos_by_id(db: db_dependency, todo_id: int):
         raise HTTPException(status_code=404, detail='Todo not found!!!')
 
 
+@app.post('/create/')
+def create_todos(db: db_dependency, new_todo : Todo):
+    todo_model = Todos(**new_todo.model_dump())
+    db.add(todo_model)
+    db.commit()
+
+    return JSONResponse(status_code=201, content={'massage': 'Todo created sucessfully '})
