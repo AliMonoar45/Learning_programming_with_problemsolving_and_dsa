@@ -7,12 +7,13 @@ from database import engine, SessionLocal
 from models import Todos
 from fastapi.responses import JSONResponse
 from typing import Optional
+from router import auth
 
 app = FastAPI()
 
 
 class Todo(BaseModel):
-    id: int = Field(example=101)
+    # id: int = Field(example=101)
     title: str = Field(example="Learn FastAPI")
     description: str = Field(
         max_length=100,
@@ -34,6 +35,7 @@ class TodoUpdate(BaseModel):
 
 
 models.Base.metadata.create_all(bind=engine)
+app.include_router(auth.router)
 
 
 def get_db():
