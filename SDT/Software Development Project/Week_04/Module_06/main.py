@@ -1,13 +1,14 @@
-from fastapi import FastAPI,Depends,HTTPException
+from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy.orm import Session
 from typing import Annotated
-from pydantic import BaseModel,Field
+from pydantic import BaseModel, Field
 import models
-from database import engine,SessionLocal
+from database import engine, SessionLocal
 from models import Todos
 from fastapi.responses import JSONResponse
+from typing import Optional
 
-app=FastAPI()
+app = FastAPI()
 
 
 class Todo(BaseModel):
@@ -21,7 +22,19 @@ class Todo(BaseModel):
     completed: bool = Field(example=False)
 
 
+class TodoUpdate(BaseModel):
+    title: Optional[str] = Field(default=None, example="Learn FastAPI")
+    description: Optional[str] = Field(
+        default=None,
+        max_length=100,
+        example="Complete FastAPI CRUD project and practice Pydantic models.",
+    )
+    priority: Optional[int] = Field(default=None, gt=0, lt=6, example=3)
+    completed: Optional[bool] = Field(default=None, example=False)
+
+
 models.Base.metadata.create_all(bind=engine)
+
 
 def get_db():
     db = SessionLocal()
@@ -30,9 +43,11 @@ def get_db():
     finally:
         db.close()
 
-db_dependency = Annotated[Session,Depends(get_db)]
 
-@app.get('/')
+db_dependency = Annotated[Session, Depends(get_db)]
+
+
+@app.get("/")
 def read_todos(db: db_dependency):
     return db.query(Todos).all()
 
@@ -43,13 +58,30 @@ def read_specific_todos_by_id(db: db_dependency, todo_id: int):
     if specific_todo is not None:
         return specific_todo
     else:
-        raise HTTPException(status_code=404, detail='Todo not found!!!')
+        raise HTTPException(status_code=404, detail="Todo not found!!!")
 
 
-@app.post('/create/')
-def create_todos(db: db_dependency, new_todo : Todo):
+@app.post("/create/")
+def create_todos(db: db_dependency, new_todo: Todo):
     todo_model = Todos(**new_todo.model_dump())
     db.add(todo_model)
     db.commit()
 
-    return JSONResponse(status_code=201, content={'massage': 'Todo created sucessfully '})
+    return JSONResponse(
+        status_code=201, content={"massage": "Todo created successfully "}
+    )
+
+
+@app.put("/edit/{todo_id}")
+def update_specific_todos_by_id(db: db_dependency, todo_id: int, update_todo: TodoUpdate):
+    todo = db.query(Todos).filter(Todos.id == todo_id).first()
+    if todo is None:
+        raise HTTPException(status_code=404, detail="Todo not found!!!")
+
+    update_data = update_todo.model_dump(exclude_unset=True)
+
+    for key,value in update_data.items():
+        setattr(todo,key,value)
+
+    db.commit()
+    return JSONResponse(status_code=200,content={'message': "Todo updated sucessfully"})
