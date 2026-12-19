@@ -7,7 +7,7 @@ from database import engine, SessionLocal
 from models import Todos
 from fastapi.responses import JSONResponse
 
-from router import auth
+from router import admin, auth
 from router.auth import get_current_user
 
 app = FastAPI()
@@ -38,7 +38,7 @@ class TodoUpdate(BaseModel):
 models.Base.metadata.create_all(bind=engine)
 
 app.include_router(auth.router)
-
+app.include_router(admin.router)
 
 def get_db():
     db = SessionLocal()
