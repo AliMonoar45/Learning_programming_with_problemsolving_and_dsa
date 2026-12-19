@@ -1,13 +1,14 @@
 from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy.orm import Session
-from typing import Annotated
+from typing import Annotated, Optional
 from pydantic import BaseModel, Field
 import models
 from database import engine, SessionLocal
 from models import Todos
 from fastapi.responses import JSONResponse
-from typing import Optional
+
 from router import auth
+from router.auth import get_current_user
 
 app = FastAPI()
 
@@ -48,16 +49,29 @@ def get_db():
 
 
 db_dependency = Annotated[Session, Depends(get_db)]
+user_dependency = Annotated[dict, Depends(get_current_user)]
 
 
 @app.get("/")
-def read_todos(db: db_dependency):
-    return db.query(Todos).all()
+def read_todos(user: user_dependency, db: db_dependency):
+
+    if user is None:
+        raise HTTPException(status_code=401, detail="Failed Authentication")
+
+    return db.query(Todos).filter(Todos.owner_id == user.get("id")).all()
 
 
 @app.get("/todo/{todo_id}")
-def read_specific_todos_by_id(db: db_dependency, todo_id: int):
-    specific_todo = db.query(Todos).filter(Todos.id == todo_id).first()
+def read_specific_todos_by_id(user: user_dependency, db: db_dependency, todo_id: int):
+    specific_todo = (
+        db.query(Todos)
+        .filter(Todos.owner_id == user.get("id"))
+        .filter(Todos.id == todo_id)
+        .first()
+    )
+
+    if user is None:
+        raise HTTPException(status_code=401, detail="Failed Authentication")
     if specific_todo is not None:
         return specific_todo
     else:
@@ -65,8 +79,12 @@ def read_specific_todos_by_id(db: db_dependency, todo_id: int):
 
 
 @app.post("/create/")
-def create_todos(db: db_dependency, new_todo: Todo):
-    todo_model = Todos(**new_todo.model_dump())
+def create_todos(user: user_dependency, db: db_dependency, new_todo: Todo):
+
+    if user is None:
+        raise HTTPException(status_code=401, detail="Failed Authentication")
+
+    todo_model = Todos(**new_todo.model_dump(), owner_id=user.get("id"))
     db.add(todo_model)
     db.commit()
 
@@ -77,9 +95,17 @@ def create_todos(db: db_dependency, new_todo: Todo):
 
 @app.put("/edit/{todo_id}")
 def update_specific_todos_by_id(
-    db: db_dependency, todo_id: int, update_todo: TodoUpdate
+    user: user_dependency, db: db_dependency, todo_id: int, update_todo: TodoUpdate
 ):
-    todo = db.query(Todos).filter(Todos.id == todo_id).first()
+    if user is None:
+        raise HTTPException(status_code=401, detail="Failed Authentication")
+
+    todo = (
+        db.query(Todos)
+        .filter(Todos.owner_id == user.get("id"))
+        .filter(Todos.id == todo_id)
+        .first()
+    )
     if todo is None:
         raise HTTPException(status_code=404, detail="Todo not found!!!")
 
@@ -95,12 +121,23 @@ def update_specific_todos_by_id(
 
 
 @app.delete("/delete/{todo_id}")
-def delete_specific_todos_by_id(db: db_dependency, todo_id: int):
-    todo = db.query(Todos).filter(Todos.id == todo_id).first()
+def delete_specific_todos_by_id(user: user_dependency, db: db_dependency, todo_id: int):
+
+    if user is None:
+        raise HTTPException(status_code=401, detail="Failed Authentication")
+
+    todo = (
+        db.query(Todos)
+        .filter(Todos.owner_id == user.get("id"))
+        .filter(Todos.id == todo_id)
+        .first()
+    )
     if todo is None:
         raise HTTPException(status_code=404, detail="Todo not found!!!")
 
-    db.query(Todos).filter(Todos.id == todo_id).delete()
+    db.query(Todos).filter(Todos.owner_id == user.get("id")).filter(
+        Todos.id == todo_id
+    ).delete()
 
     db.commit()
     return JSONResponse(
