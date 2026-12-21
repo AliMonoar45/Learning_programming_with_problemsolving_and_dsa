@@ -4,7 +4,7 @@ from typing import Annotated, Optional
 from pydantic import BaseModel, Field
 import models
 from database import engine, SessionLocal
-from models import Todos
+from models import Todos,Users
 from fastapi.responses import JSONResponse
 
 from router import admin, auth
@@ -143,3 +143,12 @@ def delete_specific_todos_by_id(user: user_dependency, db: db_dependency, todo_i
     return JSONResponse(
         status_code=200, content={"message": "Todo deleted successfully"}
     )
+
+
+@app.get("/user")
+def get_user(user: user_dependency, db: db_dependency):
+
+    if user is None:
+        raise HTTPException(status_code=401, detail="Failed Authentication")
+
+    return db.query(Users).filter(Users.id == user.get("id")).first()

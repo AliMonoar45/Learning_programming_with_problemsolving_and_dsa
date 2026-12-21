@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Optional
 from fastapi import Depends, FastAPI, APIRouter, HTTPException
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
@@ -25,6 +25,15 @@ class CreateUsers(BaseModel):
     lastName: str = Field(example="Doe")
     password: str = Field(example="StrongPassword123")
     role: str = Field(example="user")
+    phone_number: str = Field(examples=["01700000000"])
+
+
+class UpdateUsers(BaseModel):
+    email: Optional[str] = Field(default=None, example="john.doe@example.com")
+    username: Optional[str] = Field(default=None, example="johndoe")
+    firstName: Optional[str] = Field(default=None, example="John")
+    lastName: Optional[str] = Field(default=None, example="Doe")    
+    phone_number: Optional[str] = Field(default=None, examples=["01700000000"])
 
 
 def authenticate_user(username, password, db):
@@ -39,7 +48,7 @@ def authenticate_user(username, password, db):
 def create_access_token(
     username: str, user_id: int, role: str, expires_delta: timedelta
 ):
-    encode = {"sub": username, "id": user_id,"role":role}
+    encode = {"sub": username, "id": user_id, "role": role}
     expires = datetime.now(timezone.utc) + expires_delta
 
     encode.update({"exp": expires})
@@ -53,11 +62,11 @@ def get_current_user(token: Annotated[str, Depends(Oauth2_bearer)]):
 
         username: str = payload.get("sub")
         user_id: int = payload.get("id")
-        role:str = payload.get("role")
+        role: str = payload.get("role")
 
         if username is None or user_id is None:
             raise HTTPException(status_code=404, detail="User not found")
-        return {"username": username, "id": user_id,"role":role}
+        return {"username": username, "id": user_id, "role": role}
     except:
         raise HTTPException(status_code=404, detail="User not found")
 
@@ -71,7 +80,7 @@ def get_db():
 
 
 db_dependency = Annotated[Session, Depends(get_db)]
-
+user_dependency = Annotated[dict, Depends(get_current_user)]
 
 @router.post("/createuser")
 def create_users(db: db_dependency, new_user: CreateUsers):
@@ -83,6 +92,7 @@ def create_users(db: db_dependency, new_user: CreateUsers):
         hash_password=bcrypt_context.hash(new_user.password),
         is_active=True,
         role=new_user.role,
+        phone_number=new_user.phone_number
     )
 
     db.add(user_model)
@@ -106,3 +116,30 @@ def login_user(
         user.username, user.id, user.role, timedelta(minutes=30)
     )
     return {"access_token": token, "token_type": "bearer"}
+
+
+@router.put("/edituser")
+def update_specific_user(
+    user: user_dependency, db: db_dependency, update_user: UpdateUsers
+):
+    if user is None:
+        raise HTTPException(status_code=401, detail="Failed Authentication")
+
+    user = (
+        db.query(Users)
+        .filter(Users.id == user.get("id"))
+        
+        .first()
+    )
+    if user is None:
+        raise HTTPException(status_code=404, detail="Todo not found!!!")
+
+    update_data = update_user.model_dump(exclude_unset=True)
+
+    for key, value in update_data.items():
+        setattr(user, key, value)
+
+    db.commit()
+    return JSONResponse(
+        status_code=200, content={"message": "User updated successfully"}
+    )
