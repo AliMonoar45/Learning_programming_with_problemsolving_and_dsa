@@ -32,8 +32,13 @@ class UpdateUsers(BaseModel):
     email: Optional[str] = Field(default=None, example="john.doe@example.com")
     username: Optional[str] = Field(default=None, example="johndoe")
     firstName: Optional[str] = Field(default=None, example="John")
-    lastName: Optional[str] = Field(default=None, example="Doe")    
+    lastName: Optional[str] = Field(default=None, example="Doe")
     phone_number: Optional[str] = Field(default=None, examples=["01700000000"])
+
+
+class UpdatePassword(BaseModel):
+    current_password: str
+    new_password: str
 
 
 def authenticate_user(username, password, db):
@@ -82,6 +87,7 @@ def get_db():
 db_dependency = Annotated[Session, Depends(get_db)]
 user_dependency = Annotated[dict, Depends(get_current_user)]
 
+
 @router.post("/createuser")
 def create_users(db: db_dependency, new_user: CreateUsers):
     user_model = Users(
@@ -92,7 +98,7 @@ def create_users(db: db_dependency, new_user: CreateUsers):
         hash_password=bcrypt_context.hash(new_user.password),
         is_active=True,
         role=new_user.role,
-        phone_number=new_user.phone_number
+        phone_number=new_user.phone_number,
     )
 
     db.add(user_model)
@@ -111,7 +117,7 @@ def login_user(
     user = authenticate_user(form_data.username, form_data.password, db)
 
     if not user:
-        return "Failed authentication"
+        raise HTTPException(status_code=401, detail="Failed Authentication")
     token = create_access_token(
         user.username, user.id, user.role, timedelta(minutes=30)
     )
@@ -125,14 +131,7 @@ def update_specific_user(
     if user is None:
         raise HTTPException(status_code=401, detail="Failed Authentication")
 
-    user = (
-        db.query(Users)
-        .filter(Users.id == user.get("id"))
-        
-        .first()
-    )
-    if user is None:
-        raise HTTPException(status_code=404, detail="Todo not found!!!")
+    user = db.query(Users).filter(Users.id == user.get("id")).first()
 
     update_data = update_user.model_dump(exclude_unset=True)
 
@@ -142,4 +141,23 @@ def update_specific_user(
     db.commit()
     return JSONResponse(
         status_code=200, content={"message": "User updated successfully"}
+    )
+
+
+@router.put("/passwordchange")
+def change_password(
+    user: user_dependency, db: db_dependency, update_password: UpdatePassword
+):
+    if user is None:
+        raise HTTPException(status_code=401, detail="Failed Authentication")
+
+    user = db.query(Users).filter(Users.id == user.get("id")).first()
+
+    if not bcrypt_context.verify(update_password.current_password, user.hash_password):
+        raise HTTPException(status_code=401, detail="Wrong Password")
+    user.hash_password = bcrypt_context.hash(update_password.new_password)
+    db.add(user)
+    db.commit()
+    return JSONResponse(
+        status_code=200, content={"message": "Password updated successfully"}
     )
