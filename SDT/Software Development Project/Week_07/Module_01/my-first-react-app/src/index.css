@@ -1,0 +1,53 @@
+.demo {
+  background-color: yellow;
+}
+.greating-card{
+  border: 2px solid black;
+  border-radius: 5px;
+  background-color: lightblue;
+  padding: 10px;
+}
+.product-card {
+  max-width: 280px;
+  padding: 20px;
+  border-radius: 12px;
+  background-color: #dfd4d4;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  font-family: system-ui, -apple-system, sans-serif;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.product-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+}
+
+.product-card h2 {
+  margin: 0 0 10px 0;
+  font-size: 16px;
+  font-weight: 500;
+  color: #374151;
+}
+
+/* Style the Title line slightly larger and bolder */
+.product-card h2:first-child {
+  font-size: 20px;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 12px;
+}
+
+/* Style the Price line */
+.product-card h2:nth-child(2) {
+  font-size: 18px;
+  font-weight: 600;
+  color: #059669;
+}
+
+/* Remove bottom margin from the last line (Is Stocked) */
+.product-card h2:last-child {
+  margin-bottom: 0;
+  font-size: 14px;
+  color: #6b7280;
+}
