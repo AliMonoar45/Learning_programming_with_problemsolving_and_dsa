@@ -12,9 +12,9 @@ createRoot(document.getElementById("root")).render(
     <Welcome />
     <Welcome />
     <Welcome />
-    <Greetings greet={"Good Morning"} name={"Bangladesh"} />
-    <Greetings greet={"Good Evening"} name={"Meta"} />
-    <ProductCard title={"Nokia 1200"} price={15000} isStock={true}/>
-    <ProductCard title={"Laptop"} price={50000} isStock={false}/>
+    <Greetings greet={"Good Morning"} name={"Bangladesh"} isLogedin={true} />
+    <Greetings greet={"Good Evening"} name={"Meta"} isLogedin={false} />
+    <ProductCard title={"Nokia 1200"} price={15000} isStock={true} />
+    <ProductCard title={"Laptop"} price={50000} isStock={false} />
   </StrictMode>,
 );
