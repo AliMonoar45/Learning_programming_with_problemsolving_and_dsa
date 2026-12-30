@@ -1,21 +1,89 @@
 .demo {
   background-color: yellow;
 }
-.greating-card{
-  border: 2px solid black;
-  border-radius: 5px;
-  background-color: lightblue;
-  padding: 10px;
-}
-.product-card {
+
+.greating-card {
   max-width: 280px;
+  padding: 20px;
+  margin: 12px 0;
+  border-radius: 12px;
+  background-color: #f0f9ff;
+  border: 1px solid #bae6fd;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
+}
+
+.greating-card .demo {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #0369a1;
+}
+
+.unauthorize {
+  max-width: 280px;
+  padding: 16px 20px;
+  margin: 12px 0;
+  border-radius: 12px;
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  font-size: 16px;
+  font-weight: 600;
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+/* 3-Column Grid for All Products */
+.products-parent {
+  max-width: 100%;
+  padding: 20px;
+  margin: 24px 0;
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
+  border: 2px solid black;
+  border-radius: 10px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+/* Make the "All Products" heading span across all 3 columns */
+.products-parent > h2 {
+  grid-column: 1 / -1;
+  margin: 0 0 8px 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: #111827;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #e5e7eb;
+  text-align: center;
+}
+
+.product-card {
   padding: 20px;
   border-radius: 12px;
   background-color: #dfd4d4;
   border: 1px solid #e5e7eb;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  font-family: system-ui, -apple-system, sans-serif;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .product-card:hover {
@@ -30,54 +98,48 @@
   color: #374151;
 }
 
-/* Style the Title line slightly larger and bolder */
+/* Title */
 .product-card h2:first-child {
   font-size: 20px;
   font-weight: 700;
   color: #111827;
-  margin-bottom: 12px;
+  margin-bottom: 8px;
 }
 
-/* Style the Price line */
-.product-card h2:nth-child(2) {
+/* Description */
+.product-card p {
+  margin: 0 0 12px 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #4b5563;
+}
+
+/* Price */
+.product-card h2:nth-of-type(2) {
   font-size: 18px;
-  font-weight: 600;
+  font-weight: 700;
   color: #059669;
 }
 
-/* Remove bottom margin from the last line (Is Stocked) */
-.product-card h2:last-child {
-  margin-bottom: 0;
+/* Is Stocked */
+.product-card h2:last-of-type {
+  margin-bottom: 14px;
   font-size: 14px;
   color: #6b7280;
 }
-.greating-card {
-  max-width: 280px;
-  padding: 20px;
-  margin: 12px 0;
-  border-radius: 12px;
-  background-color: #f0f9ff;
-  border: 1px solid #bae6fd;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  font-family: system-ui, -apple-system, sans-serif;
-}
 
-.greating-card .demo {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 600;
-  color: #0369a1;
-}
-.unauthorize {
-  max-width: 280px;
-  padding: 16px 20px;
-  margin: 12px 0;
-  border-radius: 12px;
-  background-color: #fef2f2;
-  border: 1px solid #fecaca;
-  color: #b91c1c;
-  font-size: 16px;
-  font-weight: 600;
-  font-family: system-ui, -apple-system, sans-serif;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+/* Buttons */
+
+.mood-tracker-parent {
+  border: 2px solid black;
+  border-radius: 5px;
+  padding: 10px;
+  background-color: gray;
+  margin-top: 80px;
+  margin-bottom: 80px;
+  width: 700px;
+  text-align: center;
+  margin-left: auto;
+  margin-right: auto;
+  color: wheat;
 }
